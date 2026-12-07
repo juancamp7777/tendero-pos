@@ -1,0 +1,12 @@
+{
+  "name": "tendero-pos",
+  "version": "1.0.0",
+  "description": "Caja registradora, inventario y fiados para tiendas de barrio. Funciona sin internet.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "dev": "node scripts/serve.mjs"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}

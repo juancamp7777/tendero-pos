@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Tendero POS: caja, inventario y fiados. Funciona sin internet.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Tendero POS · Caja</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app">
+  <header class="topbar">
+    <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"> <span id="bizName">Tendero POS</span></a>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="sell" class="active">🛒 Vender</button>
+      <button role="tab" data-view="products">📦 Inventario</button>
+      <button role="tab" data-view="customers">📒 Fiados</button>
+      <button role="tab" data-view="sales">🧾 Ventas</button>
+      <button role="tab" data-view="reports">📊 Reportes</button>
+      <button role="tab" data-view="settings">⚙️ Ajustes</button>
+    </nav>
+    <span id="netStatus" class="pill" title="Estado de conexión">●</span>
+  </header>
+
+  <main>
+    <!-- VENDER -->
+    <section id="view-sell" class="view active">
+      <div class="sell-grid">
+        <div class="panel">
+          <input id="sellSearch" type="search" placeholder="Buscar producto o escanear código y Enter…" autocomplete="off" autofocus>
+          <div id="catChips" class="chips"></div>
+          <div id="productGrid" class="product-grid"></div>
+        </div>
+        <aside class="panel cart" id="cartPanel">
+          <h2>Venta actual</h2>
+          <ul id="cartList" class="cart-list"></ul>
+          <div class="row"><label>Descuento <input id="discount" type="number" min="0" step="any" value="0" inputmode="decimal"></label></div>
+          <dl id="cartTotals" class="totals"></dl>
+          <fieldset class="pay">
+            <legend>Pago</legend>
+            <label>Efectivo <input id="payCash" type="number" min="0" step="any" inputmode="decimal"></label>
+            <div id="quickCash" class="chips"></div>
+            <label>Tarjeta <input id="payCard" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label>Transferencia / Nequi <input id="payTransfer" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label>Fiado <input id="payCredit" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label>Cliente <select id="payCustomer"></select></label>
+          </fieldset>
+          <p id="changeBox" class="change"></p>
+          <div class="row">
+            <button id="btnClear" class="ghost">Vaciar</button>
+            <button id="btnCheckout" class="primary big">Cobrar (F2)</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- INVENTARIO -->
+    <section id="view-products" class="view">
+      <div class="panel">
+        <div class="row between">
+          <h2>Inventario</h2>
+          <div class="row">
+            <input id="prodSearch" type="search" placeholder="Buscar…">
+            <button id="btnNewProduct" class="primary">+ Producto</button>
+          </div>
+        </div>
+        <div id="lowStockBox"></div>
+        <div class="table-wrap"><table id="prodTable"><thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Costo</th><th class="num">Margen</th><th class="num">Stock</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- FIADOS -->
+    <section id="view-customers" class="view">
+      <div class="panel">
+        <div class="row between">
+          <h2>Clientes y fiados</h2>
+          <button id="btnNewCustomer" class="primary">+ Cliente</button>
+        </div>
+        <p id="debtTotal" class="muted"></p>
+        <div class="table-wrap"><table id="custTable"><thead><tr><th>Cliente</th><th>Teléfono</th><th class="num">Cupo</th><th class="num">Debe</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- VENTAS -->
+    <section id="view-sales" class="view">
+      <div class="panel">
+        <div class="row between">
+          <h2>Historial de ventas</h2>
+          <label>Día <input id="salesDay" type="date"></label>
+        </div>
+        <div class="table-wrap"><table id="salesTable"><thead><tr><th>#</th><th>Hora</th><th>Productos</th><th class="num">Total</th><th>Pago</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- REPORTES -->
+    <section id="view-reports" class="view">
+      <div class="panel">
+        <div class="row between">
+          <h2>Reportes</h2>
+          <div class="row">
+            <label>Desde <input id="repFrom" type="date"></label>
+            <label>Hasta <input id="repTo" type="date"></label>
+          </div>
+        </div>
+        <div id="kpis" class="kpis"></div>
+        <h3>Ventas por día</h3>
+        <div id="chart" class="chart"></div>
+        <h3>Productos más vendidos</h3>
+        <div class="table-wrap"><table id="topTable"><thead><tr><th>Producto</th><th class="num">Unidades</th><th class="num">Total</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="view-settings" class="view">
+      <div class="panel narrow">
+        <h2>Ajustes del negocio</h2>
+        <form id="settingsForm" class="form">
+          <label>Nombre del negocio <input name="name" required maxlength="60"></label>
+          <label>Moneda
+            <select name="currency">
+              <option value="COP">Peso colombiano (COP)</option><option value="MXN">Peso mexicano (MXN)</option>
+              <option value="USD">Dólar (USD)</option><option value="PEN">Sol peruano (PEN)</option>
+              <option value="CLP">Peso chileno (CLP)</option><option value="ARS">Peso argentino (ARS)</option>
+              <option value="EUR">Euro (EUR)</option><option value="GTQ">Quetzal (GTQ)</option>
+            </select>
+          </label>
+          <label>Impuesto (%) <input name="taxRate" type="number" min="0" max="100" step="any"></label>
+          <label>Mensaje en el recibo <input name="receiptNote" maxlength="120"></label>
+          <label class="check"><input name="blockNegative" type="checkbox"> No vender si no hay stock</label>
+          <button class="primary">Guardar</button>
+        </form>
+        <h2>Respaldo de datos</h2>
+        <p class="muted">Tus datos se guardan solo en este dispositivo. Descarga un respaldo con frecuencia.</p>
+        <div class="row wrap">
+          <button id="btnBackup" class="primary">⬇ Descargar respaldo</button>
+          <label class="button ghost">⬆ Restaurar respaldo <input id="fileRestore" type="file" accept="application/json,.json" hidden></label>
+          <button id="btnCsvSales" class="ghost">Ventas a Excel (CSV)</button>
+          <button id="btnCsvProducts" class="ghost">Inventario a Excel (CSV)</button>
+        </div>
+        <h2>Otros</h2>
+        <div class="row wrap">
+          <button id="btnDemo" class="ghost">Cargar datos de ejemplo</button>
+          <button id="btnInstall" class="ghost" hidden>📲 Instalar app</button>
+          <button id="btnReset" class="danger">Borrar todo</button>
+        </div>
+        <p class="muted small">Tendero POS v<span id="ver"></span> · Atajos: F2 cobrar, Esc vaciar búsqueda.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg"><form method="dialog" id="dlgForm" class="form"></form></dialog>
+  <button id="cartFab" class="cart-fab primary" hidden></button>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="receipt" class="receipt"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
